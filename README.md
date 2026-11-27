@@ -215,6 +215,17 @@ make test                     # Run tests
 make dev CMD="chats --limit 5"  # Build and run
 ```
 
+### Building this fork
+
+This fork updates the WhatsApp library and reads reply text from edited messages.
+
+```bash
+git clone https://github.com/elijah-musyoki/whatsapp-cli
+cd whatsapp-cli
+make build
+install -m 755 dist/whatsapp "$HOME/.local/bin/whatsapp"
+```
+
 ## Background
 
 I recently built [whatsapp-mcp](https://github.com/eddmann/whatsapp-mcp), an MCP server for WhatsApp. This got me thinking about alternative approaches to giving AI agents capabilities.
