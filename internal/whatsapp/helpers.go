@@ -17,8 +17,41 @@ func parseJID(jid string) (types.JID, error) {
 
 // extractTextContent extracts text content from a WhatsApp message.
 func extractTextContent(m *waE2E.Message) string {
-	if m == nil {
+	return extractTextContentDepth(m, 0)
+}
+
+func extractTextContentDepth(m *waE2E.Message, depth int) string {
+	if m == nil || depth > 5 {
 		return ""
+	}
+
+	if pm := m.GetProtocolMessage(); pm != nil {
+		if edited := pm.GetEditedMessage(); edited != nil {
+			if text := extractTextContentDepth(edited, depth+1); text != "" {
+				return text
+			}
+		}
+	}
+
+	wrappers := []*waE2E.FutureProofMessage{
+		m.GetBotInvokeMessage(),
+		m.GetBotTaskMessage(),
+		m.GetBotForwardedMessage(),
+		m.GetBotPlatformRegistrationSuccessMessage(),
+		m.GetBotGroupParticipantMessage(),
+		m.GetViewOnceMessageV2(),
+		m.GetViewOnceMessageV2Extension(),
+		m.GetEditedMessage(),
+		m.GetEphemeralMessage(),
+		m.GetDocumentWithCaptionMessage(),
+	}
+	for _, wrapper := range wrappers {
+		if wrapper == nil {
+			continue
+		}
+		if text := extractTextContentDepth(wrapper.GetMessage(), depth+1); text != "" {
+			return text
+		}
 	}
 
 	if t := m.GetConversation(); t != "" {
